@@ -1,2 +1,49 @@
 # BasicGraphicsHook
-Windows C++20 graphics hook template with Dear ImGui and NovaUI for DirectX 9–12, OpenGL and experimental Vulkan support.
+
+A Windows C++20 DLL for adding a Dear ImGui overlay to a graphics application you control. Choose a renderer at build time and write shared UI code in [App.cpp](Src/App.cpp). The default build uses DirectX 11 and NovaUI.
+
+## Build on Windows
+
+Install Visual Studio with Desktop development with C++, a Windows SDK and CMake 3.24 or newer. From Developer PowerShell, run one of these commands.
+
+```powershell
+.\build.bat       # x64 Release
+.\build.bat x86   # Win32 Release
+```
+
+The output is `build-x64/Release/GraphicsHook.dll` or `build-x86/Release/GraphicsHook.dll`. You can also open `Basic.slnx` in Visual Studio with the v145 toolset.
+
+## Select a renderer
+
+Change `#define Version 11` in [Config.hpp](Src/Config.hpp) and rebuild. Match the DLL architecture to your host.
+
+| Version | Renderer | Scope |
+| --- | --- | --- |
+| 9 | DirectX 9 | First device, standard Reset |
+| 10 | DirectX 10 | First swap chain |
+| 11 | DirectX 11 | First swap chain |
+| 12 | DirectX 12 | Requires the direct queue for the swap chain |
+| 1 | OpenGL | One active WGL context, GL3 with GL2 fallback |
+| 0 | Vulkan (experimental) | One device and swap chain, graphics-capable present queue |
+
+Vulkan headers are included. The system Vulkan runtime is required. Start the framework before the host creates its Vulkan instance, device, surface and swap chain.
+
+## Customize the overlay
+
+Press **Insert** to toggle the menu. Under **Appearance**, choose a theme, change the shortcut or adjust scaling and animations. To reset preferences, close the host and delete `%LOCALAPPDATA%\BasicGraphicsHook\appearance.ini`.
+
+- Set `USE_NOVA_UI` to `0` for standard Dear ImGui controls.
+- Set `ENABLE_IMGUI` to `0` to disable the UI and its callbacks.
+- Add widgets in `OnMenu` and draw persistent overlays in `OnRender`. For a starting point, replace `Src/App.cpp` with [Minimal.cpp](Examples/Minimal.cpp) or [FrameTime.cpp](Examples/FrameTime.cpp).
+
+## Host lifecycle
+
+Startup runs automatically by default. Set `HOOK_AUTO_START` to `0` for explicit startup. Before unloading, pause rendering and wait for callbacks to finish. Keep the window, device and original graphics context alive while calling `GraphicsHook_TryStop()` outside DllMain. If it returns false, keep the DLL loaded and retry after resolving the reported issue. See the [API reference](Docs/API.md) for callback and shutdown details.
+
+## Verify a build
+
+Run `.\Tests\BuildMatrix.ps1 -Full` in Developer PowerShell to build all 36 combinations of architecture, renderer and UI. Use `-Smoke` for six x64 builds. The script writes DLLs, logs and a results CSV to a temporary directory. Test rendering, resizing and shutdown separately in your host.
+
+## Dependencies
+
+The source includes Dear ImGui, NovaUI, MinHook and Vulkan headers. See the [Dear ImGui license](Ext/ImGui/LICENSE.txt), [MinHook notices](Ext/IMH/Minhook/include/MinHook.h) and [Vulkan licenses](Ext/Vulkan/LICENSE.md).

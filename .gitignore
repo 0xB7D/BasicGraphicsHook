@@ -1,0 +1,17 @@
+.vs/
+build/
+build-*/
+*.obj
+*.pdb
+*.ilk
+*.suo
+*.user
+x64/
+Debug/
+Release/
+
+Win32/
+*.dll
+*.log
+*.zip
+*.csv

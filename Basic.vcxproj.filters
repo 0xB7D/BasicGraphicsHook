@@ -1,0 +1,212 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Src" />
+    <Filter Include="Ext\ImGui" />
+    <Filter Include="Src\Core" />
+    <Filter Include="Src\Hooks" />
+    <Filter Include="Src\UI" />
+    <Filter Include="Ext\ImGui\backends" />
+    <Filter Include="Ext\IMH\Minhook\src" />
+    <Filter Include="Ext\IMH\Minhook\src\hde" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Src\Core\HookSupport.cpp">
+      <Filter>Src\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Core\Log.cpp">
+      <Filter>Src\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Core\Manager.cpp">
+      <Filter>Src\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\DX10.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\DX11.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\DX12.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\DX9.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\OpenGL.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Hooks\Vulkan.cpp">
+      <Filter>Src\Hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\App.cpp">
+      <Filter>Src</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\Appearance.hpp">
+      <Filter>Src</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Style.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Preferences.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\GraphicsHook.hpp">
+      <Filter>Src</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Main.cpp">
+      <Filter>Src</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\DX10Overlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\DX11Overlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\DX12Overlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\DX9Overlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\ImGuiOpenGL2Backend.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\ImGuiOpenGL3Backend.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\ImGuiRenderBackend.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\ImGuiWin32Backend.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\Nova.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\Menu.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\OpenGLOverlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\Platform.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\VulkanOverlay.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\ImGui\imgui.cpp">
+      <Filter>Ext\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\ImGui\imgui_draw.cpp">
+      <Filter>Ext\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\ImGui\imgui_tables.cpp">
+      <Filter>Ext\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\ImGui\imgui_widgets.cpp">
+      <Filter>Ext\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\IMH\Minhook\src\buffer.c">
+      <Filter>Ext\IMH\Minhook\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\IMH\Minhook\src\hde\hde32.c">
+      <Filter>Ext\IMH\Minhook\src\hde</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\IMH\Minhook\src\hde\hde64.c">
+      <Filter>Ext\IMH\Minhook\src\hde</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\IMH\Minhook\src\hook.c">
+      <Filter>Ext\IMH\Minhook\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Ext\IMH\Minhook\src\trampoline.c">
+      <Filter>Ext\IMH\Minhook\src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\Config.hpp">
+      <Filter>Src</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Core\Backend.hpp">
+      <Filter>Src\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Core\HookSupport.hpp">
+      <Filter>Src\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Core\Log.hpp">
+      <Filter>Src\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Core\Manager.hpp">
+      <Filter>Src\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\DX10Overlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\DX11Overlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\DX12Overlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\DX9Overlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Menu.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\OpenGLOverlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Platform.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\VulkanOverlay.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imconfig.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imgui.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imgui_internal.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imstb_rectpack.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imstb_textedit.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\imstb_truetype.h">
+      <Filter>Ext\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx10.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx11.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx12.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx9.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl2.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl3.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl3_loader.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_vulkan.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_win32.h">
+      <Filter>Ext\ImGui\backends</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

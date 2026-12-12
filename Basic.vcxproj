@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7be6ef63-621c-43df-a529-c3792043da33}</ProjectGuid>
+    <RootNamespace>BasicGraphicsHook</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Src;$(ProjectDir)Ext;$(ProjectDir)Ext\ImGui;$(ProjectDir)Ext\NovaUI\include;$(ProjectDir)Ext\IMH\Minhook\include;$(ProjectDir)Ext\Vulkan\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>user32.lib;gdi32.lib;d3d9.lib;d3d10.lib;d3d11.lib;d3d12.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Src;$(ProjectDir)Ext;$(ProjectDir)Ext\ImGui;$(ProjectDir)Ext\NovaUI\include;$(ProjectDir)Ext\IMH\Minhook\include;$(ProjectDir)Ext\Vulkan\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>user32.lib;gdi32.lib;d3d9.lib;d3d10.lib;d3d11.lib;d3d12.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Src;$(ProjectDir)Ext;$(ProjectDir)Ext\ImGui;$(ProjectDir)Ext\NovaUI\include;$(ProjectDir)Ext\IMH\Minhook\include;$(ProjectDir)Ext\Vulkan\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <AdditionalOptions>/Gw %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <AdditionalDependencies>user32.lib;gdi32.lib;d3d9.lib;d3d10.lib;d3d11.lib;d3d12.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Src;$(ProjectDir)Ext;$(ProjectDir)Ext\ImGui;$(ProjectDir)Ext\NovaUI\include;$(ProjectDir)Ext\IMH\Minhook\include;$(ProjectDir)Ext\Vulkan\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <AdditionalOptions>/Gw %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <AdditionalDependencies>user32.lib;gdi32.lib;d3d9.lib;d3d10.lib;d3d11.lib;d3d12.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Src\Core\HookSupport.cpp" />
+    <ClCompile Include="Src\Core\Log.cpp" />
+    <ClCompile Include="Src\Core\Manager.cpp" />
+    <ClCompile Include="Src\Hooks\DX10.cpp" />
+    <ClCompile Include="Src\Hooks\DX11.cpp" />
+    <ClCompile Include="Src\Hooks\DX12.cpp" />
+    <ClCompile Include="Src\Hooks\DX9.cpp" />
+    <ClCompile Include="Src\Hooks\OpenGL.cpp" />
+    <ClCompile Include="Src\Hooks\Vulkan.cpp" />
+    <ClCompile Include="Src\App.cpp" />
+    <ClInclude Include="Src\Appearance.hpp" />
+    <ClInclude Include="Src\UI\Style.hpp" />
+    <ClInclude Include="Src\UI\Preferences.hpp" />
+    <ClInclude Include="Src\GraphicsHook.hpp" />
+    <ClCompile Include="Src\Main.cpp" />
+    <ClCompile Include="Src\UI\DX10Overlay.cpp" />
+    <ClCompile Include="Src\UI\DX11Overlay.cpp" />
+    <ClCompile Include="Src\UI\DX12Overlay.cpp" />
+    <ClCompile Include="Src\UI\DX9Overlay.cpp" />
+    <ClCompile Include="Src\UI\ImGuiOpenGL2Backend.cpp" />
+    <ClCompile Include="Src\UI\ImGuiOpenGL3Backend.cpp" />
+    <ClCompile Include="Src\UI\ImGuiRenderBackend.cpp" />
+    <ClCompile Include="Src\UI\ImGuiWin32Backend.cpp" />
+    <ClCompile Include="Src\UI\Nova.cpp" />
+    <ClCompile Include="Src\UI\Menu.cpp" />
+    <ClCompile Include="Src\UI\OpenGLOverlay.cpp" />
+    <ClCompile Include="Src\UI\Platform.cpp" />
+    <ClCompile Include="Src\UI\VulkanOverlay.cpp" />
+    <ClCompile Include="Ext\ImGui\imgui.cpp" />
+    <ClCompile Include="Ext\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="Ext\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="Ext\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="Ext\IMH\Minhook\src\buffer.c" />
+    <ClCompile Include="Ext\IMH\Minhook\src\hde\hde32.c" />
+    <ClCompile Include="Ext\IMH\Minhook\src\hde\hde64.c" />
+    <ClCompile Include="Ext\IMH\Minhook\src\hook.c" />
+    <ClCompile Include="Ext\IMH\Minhook\src\trampoline.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\Config.hpp" />
+    <ClInclude Include="Src\Core\Backend.hpp" />
+    <ClInclude Include="Src\Core\HookSupport.hpp" />
+    <ClInclude Include="Src\Core\Log.hpp" />
+    <ClInclude Include="Src\Core\Manager.hpp" />
+    <ClInclude Include="Src\UI\DX10Overlay.hpp" />
+    <ClInclude Include="Src\UI\DX11Overlay.hpp" />
+    <ClInclude Include="Src\UI\DX12Overlay.hpp" />
+    <ClInclude Include="Src\UI\DX9Overlay.hpp" />
+    <ClInclude Include="Src\UI\Menu.hpp" />
+    <ClInclude Include="Src\UI\OpenGLOverlay.hpp" />
+    <ClInclude Include="Src\UI\Platform.hpp" />
+    <ClInclude Include="Src\UI\VulkanOverlay.hpp" />
+    <ClInclude Include="Ext\ImGui\imconfig.h" />
+    <ClInclude Include="Ext\ImGui\imgui.h" />
+    <ClInclude Include="Ext\ImGui\imgui_internal.h" />
+    <ClInclude Include="Ext\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="Ext\ImGui\imstb_textedit.h" />
+    <ClInclude Include="Ext\ImGui\imstb_truetype.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx10.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx11.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx12.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_dx9.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl2.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl3.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_vulkan.h" />
+    <ClInclude Include="Ext\ImGui\backends\imgui_impl_win32.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>
