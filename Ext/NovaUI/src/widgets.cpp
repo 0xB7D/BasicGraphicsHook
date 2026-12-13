@@ -272,6 +272,7 @@ namespace Nova
         ImGui::PushID(id);
         const bool vertical = o.Orientation==TabOrientation::Vertical;
         const bool dock = o.Dock && !vertical;
+        const bool slide = dock || o.SlideSelection;
         const bool menuBar = o.MenuBar && !vertical && !dock;
         float gap = Px(ImMax(0.0f,o.Spacing),t);
         const float padX = menuBar ? Px(10,t) : (dock || o.Container) ? Px(4,t) : 0;
@@ -280,13 +281,18 @@ namespace Nova
         const float regionWidth = ImMax(1.0f,ImGui::GetContentRegionAvail().x);
         float available = ImMax(Px(24,t),o.Width>0 ? Px(o.Width,t) :
             (vertical ? Px(160,t) : regionWidth));
-        ImVector<float> widths;
+        // Vertical and evenly spaced tabs do not need natural label widths.
+        const bool measure = !vertical && (dock || menuBar || !o.EqualWidth);
+        float localWidths[32];
+        ImVector<float> overflow;
+        if (measure && count > IM_ARRAYSIZE(localWidths)) overflow.resize(count);
+        float* widths = overflow.empty() ? localWidths : overflow.Data;
         float natural = 0;
-        for (int i=0;i<count;++i)
+        for (int i=0;measure && i<count;++i)
         {
             float ww = Px(20,t)+(o.ShowLabels?ImGui::CalcTextSize(items[i].Label,nullptr,true).x:0)
                        +(o.ShowIcons && items[i].Image?Px(o.ShowLabels?23:16,t):0);
-            widths.push_back(ww);
+            widths[i] = ww;
             natural += ww;
         }
         if (dock)
@@ -329,8 +335,10 @@ namespace Nova
             d->PushClipRect(bounds.Min,bounds.Max,true);
             // Separate draw channels allow us to handle clicks first, then render the
             // moving indicator behind the tab labels in this same frame.
-            ImDrawListSplitter layers;
-            if (dock)
+            // Reuse draw-list channel capacity unless the caller owns an active split.
+            ImDrawListSplitter nested;
+            auto& layers = d->_Splitter._Count == 1 ? d->_Splitter : nested;
+            if (slide)
             {
                 layers.Split(d,2);
                 layers.SetCurrentChannel(d,1);
@@ -345,7 +353,7 @@ namespace Nova
                 Theme tabTheme = t;
                 tabTheme.Surface = (menuBar || dock || o.Container) ? t.TitleBar : t.Window;
                 if (DrawButton(w->GetID(items[i].Label),r,o.ShowLabels?items[i].Label:"",
-                               o.ShowIcons?items[i].Image:Icon{},false,*selected==i,tabTheme,false,vertical,dock))
+                               o.ShowIcons?items[i].Image:Icon{},false,*selected==i,tabTheme,false,vertical,slide))
                     *selected = i;
                 if (!o.ShowLabels && ImGui::IsItemHovered()) ImGui::SetItemTooltip("%s",items[i].Label);
                 ImGui::EndDisabled();
@@ -353,19 +361,33 @@ namespace Nova
                 if (vertical) p.y += h+gap;
                 else p.x += ww+gap;
             }
-            if (dock)
+            if (slide)
                 layers.SetCurrentChannel(d,0);
-            if (dock && *selected>=0 && *selected<count)
+            if (slide && *selected>=0 && *selected<count)
             {
                 const ImGuiID indicator=w->GetID("##dock-indicator");
                 float targetX=0.0f;
-                for (int i=0;i<*selected;++i) targetX+=tabWidth(i)+gap;
+                if (!vertical)
+                    for (int i=0;i<*selected;++i) targetX+=tabWidth(i)+gap;
+                const float targetY = vertical ? *selected * (h + gap) : 0;
+                const float y = vertical ? Animate(indicator,"y",targetY,t,t.Animations.DockSelection,t.Animations.DockCurve) : 0.f;
                 const float targetW=tabWidth(*selected);
                 const float x=Animate(indicator,"x",targetX,t,t.Animations.DockSelection,t.Animations.DockCurve);
                 const float ww=Animate(indicator,"width",targetW,t,t.Animations.DockSelection,t.Animations.DockCurve);
-                d->AddRectFilled(groupOrigin+ImVec2(x,0),groupOrigin+ImVec2(x+ww,h),Color(t.TabSelected),Px(t.Rounding,t));
+                const ImVec2 start = groupOrigin + ImVec2(x,y);
+                const ImVec2 end = start + ImVec2(ww,h);
+                d->AddRectFilled(start,end,Color(t.TabSelected),Px(t.Rounding,t));
+                if (o.SlideSelection)
+                {
+                    const float inset = ImMin(Px(8,t), ImMin(ww,h)*.25f);
+                    const float stroke = ImMin(Px(2,t),ww);
+                    if (vertical)
+                        d->AddRectFilled(start+ImVec2(0,inset),ImVec2(start.x+stroke,end.y-inset),Color(t.Accent),stroke);
+                    else
+                        d->AddRectFilled(ImVec2(start.x+inset,end.y-stroke),end-ImVec2(inset,0),Color(t.Accent),stroke);
+                }
             }
-            if (dock)
+            if (slide)
                 layers.Merge(d);
             d->PopClipRect();
             ImGui::PopID();

@@ -25,6 +25,7 @@ namespace GraphicsHooks::UI::Platform
         WNDPROC oldWndProc = nullptr;
         bool initialized = false;
         bool dpiDirty = true;
+        bool menuWasVisible = true;
         float cachedDpi = 1.0f;
         ULONGLONG nextDpiCheck = 0;
 
@@ -143,8 +144,9 @@ namespace GraphicsHooks::UI::Platform
 
         oldWndProc = reinterpret_cast<WNDPROC>(prior);
         hostWindow = hwnd;
+        menuWasVisible = true;
         initialized = true;
-        Log::Write("ImGui initialized. Menu key configured in Appearance.");
+        Log::Write("ImGui initialized.");
         return true;
     }
 
@@ -153,11 +155,21 @@ namespace GraphicsHooks::UI::Platform
         // Caller holds Mutex().
         UI::ApplyStyle(DisplayScale(hostWindow));
         if (GetForegroundWindow() == GetAncestor(hostWindow, GA_ROOT) &&
-            (GetAsyncKeyState(GetMenuKey()) & 1))
+            (GetAsyncKeyState(GetMenuKey()) & 1) && !IsBindingKey())
         {
             SetMenuVisible(!IsMenuVisible());
         }
 
+        // The hidden menu receives no Win32 key-up or mouse-up messages.
+        // Drop its stale state once, before NewFrame processes the next input.
+        if (menuWasVisible && !IsMenuVisible())
+        {
+            auto& io = ImGui::GetIO();
+            io.ClearEventsQueue();
+            io.ClearInputKeys();
+            io.ClearInputMouse();
+        }
+        menuWasVisible = IsMenuVisible();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
     }

@@ -63,6 +63,14 @@
 #endif
 
 // Release identification and diagnostics. Console output uses an existing console.
-#define BGH_VERSION "1.0.0"
+#define BGH_VERSION "1.20.0-rc.1"
 #define BGH_CONSOLE_LOG 0
 #define BGH_FRAME_STATS 0
+
+// In-menu log viewer. Independent of BGH_CONSOLE_LOG and disabled by default.
+#ifndef ENABLE_CONSOLE
+    #define ENABLE_CONSOLE 0
+#endif
+#ifndef BGH_CONSOLE_HISTORY
+    #define BGH_CONSOLE_HISTORY 256
+#endif
