@@ -15,11 +15,11 @@ namespace Nova
         ImGui::StyleColorsDark();
         s.WindowRounding = s.ChildRounding = s.FrameRounding = s.PopupRounding = s.TabRounding = t.Rounding;
         s.WindowBorderSize = s.ChildBorderSize = s.FrameBorderSize = s.PopupBorderSize = t.BorderSize;
-        s.WindowPadding = ImVec2(16, 16);
-        s.FramePadding = ImVec2(12, 8);
-        s.ItemSpacing = ImVec2(10, 12);
-        s.ItemInnerSpacing = ImVec2(8, 6);
-        s.ScrollbarSize = 12;
+        s.WindowPadding = t.WindowPadding;
+        s.FramePadding = t.FramePadding;
+        s.ItemSpacing = t.ItemSpacing;
+        s.ItemInnerSpacing = t.InnerSpacing;
+        s.ScrollbarSize = ImMax(4.f,t.ScrollbarWidth);
         s.ScrollbarRounding = 8;
         s.GrabRounding = 8;
         s.GrabMinSize = 14;

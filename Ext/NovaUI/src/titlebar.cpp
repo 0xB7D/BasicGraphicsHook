@@ -35,8 +35,8 @@ namespace Nova
             return result;
         }
         auto* d = window->DrawList;
-        d->AddRectFilled(bar.Min, bar.Max, Color(t.TitleBar), c.TopRounding, ImDrawFlags_RoundCornersTop);
-        d->AddLine(ImVec2(bar.Min.x, bar.Max.y - 1), ImVec2(bar.Max.x, bar.Max.y - 1), Color(t.Border));
+        d->AddRectFilled(bar.Min, bar.Max, Color(t.TitleBar), c.TopRounding, c.Minimized && ImGui::GetWindowHeight() <= h+4 ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
+        if (!c.Minimized) d->AddLine(ImVec2(bar.Min.x, bar.Max.y - 1), ImVec2(bar.Max.x, bar.Max.y - 1), Color(t.Border));
         struct Control { const char* Id; bool Visible; ImVec4 Col; WindowAction Action; };
         const Control controls[] = {
             {"Minimize", c.ShowMinimize, c.MinimizeColor, WindowAction::Minimize},
@@ -68,9 +68,26 @@ namespace Nova
                 const ImVec4 fill = Mix(Mix(control.Col,t.Handle,hoverAmount*.16f),t.Pressed,pressAmount*.18f);
                 d->AddCircleFilled(center,radius,Color(fill));
                 ImGui::RenderNavCursor(hit, buttonId);
-                // Intentionally no glyphs, in any state.
+                if (c.ShowSymbols || (c.ShowSymbolsOnHover && hover))
+                {
+                    const auto ink = Color(ImVec4(.065f,.07f,.09f,.95f));
+                    const float arm = radius*.46f;
+                    const float stroke = ImMax(1.f,Px(1.4f,t));
+                    if (control.Action == WindowAction::Close)
+                    {
+                        d->AddLine(center-ImVec2(arm,arm),center+ImVec2(arm,arm),ink,stroke);
+                        d->AddLine(center-ImVec2(arm,-arm),center+ImVec2(arm,-arm),ink,stroke);
+                    }
+                    else
+                    {
+                        d->AddLine(center-ImVec2(arm,0),center+ImVec2(arm,0),ink,stroke);
+                        if (control.Action == WindowAction::Minimize ? c.Minimized : !c.Maximized)
+                            d->AddLine(center-ImVec2(0,arm),center+ImVec2(0,arm),ink,stroke);
+                    }
+                }
                 if (hover)
-                    ImGui::SetItemTooltip("%s", control.Id);
+                    ImGui::SetItemTooltip("%s", control.Action == WindowAction::Minimize && c.Minimized
+                        ? "Restore" : control.Id);
             }
             x += slot;
         }
