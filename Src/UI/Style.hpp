@@ -7,16 +7,22 @@ namespace GraphicsHooks::UI
     inline float effectiveScale = 1.0f;
     inline void ApplyStyle(float dpi, bool force = false)
     {
+        static int previousAccent = -1;
         static float previousSize = 0;
         static Theme previousTheme = Theme::Dark;
         const auto& prefs = Detail::prefs;
         if (!(dpi >= 0.5f && dpi <= 5.0f)) dpi = 1.0f;
         const float scale = prefs.scale * (prefs.dpi ? dpi : 1.0f);
 #if USE_NOVA_UI
-        novaTheme.Animations.Enabled = prefs.animate;
+        static unsigned appliedRevision = 0;
+        const bool custom = Nova::CustomStyle::active;
+        if (appliedRevision != Nova::CustomStyle::revision) force = true;
+        appliedRevision = Nova::CustomStyle::revision;
+        novaTheme.Animations.Enabled = prefs.animate && (!custom || Nova::CustomStyle::value.Animations.Enabled);
 #endif
         if (!force && previousSize == prefs.fontSize && previousTheme == prefs.theme &&
-            effectiveScale == scale) return;
+            effectiveScale == scale && previousAccent == prefs.accent) return;
+        previousAccent = prefs.accent;
         effectiveScale = scale;
         previousSize = prefs.fontSize;
         previousTheme = prefs.theme;
@@ -26,10 +32,10 @@ namespace GraphicsHooks::UI
         else if (prefs.theme == Theme::Classic) ImGui::StyleColorsClassic();
         else ImGui::StyleColorsDark();
 #if USE_NOVA_UI
-        novaTheme = Nova::Theme{};
+        novaTheme = custom ? Nova::CustomStyle::value : Nova::Theme{};
         novaTheme.Scale = scale;
-        novaTheme.Animations.Enabled = prefs.animate;
-        if (prefs.theme != Theme::Dark)
+        novaTheme.Animations.Enabled = prefs.animate && novaTheme.Animations.Enabled;
+        if (!custom && prefs.theme != Theme::Dark)
         {
             auto* c = style.Colors;
             novaTheme.Window = c[ImGuiCol_WindowBg];
@@ -52,6 +58,21 @@ namespace GraphicsHooks::UI
         style.FramePadding = ImVec2(7, 5);
         style.ScaleAllSizes(scale);
 #endif
+        if (prefs.accent >= 0)
+        {
+            const int rgb = prefs.accent;
+            const ImVec4 color(((rgb >> 16) & 255) / 255.f, ((rgb >> 8) & 255) / 255.f,
+                (rgb & 255) / 255.f, 1.f);
+#if USE_NOVA_UI
+            novaTheme.Accent = color;
+            const float light = .2126f*color.x + .7152f*color.y + .0722f*color.z;
+            novaTheme.Handle = light > .62f ? ImVec4(.1f,.1f,.12f,1) : ImVec4(.96f,.97f,1,1);
+#endif
+            for (auto index : {ImGuiCol_CheckMark, ImGuiCol_SliderGrab, ImGuiCol_SliderGrabActive,
+                ImGuiCol_NavCursor, ImGuiCol_SeparatorActive, ImGuiCol_ResizeGripActive})
+                style.Colors[index] = color;
+            style.Colors[ImGuiCol_TextSelectedBg] = ImVec4(color.x, color.y, color.z, .4f);
+        }
         style.FontSizeBase = prefs.fontSize;
         style.FontScaleDpi = scale;
     }
@@ -59,7 +80,7 @@ namespace GraphicsHooks::UI
     // Per-window state keeps independent menus and recreated contexts separate.
     inline float AdvanceReveal(float progress, bool open, float duration)
     {
-        if (!Detail::prefs.animate) return open ? 1.0f : 0.0f;
+        if (!UIAnimationsEnabled()) return open ? 1.0f : 0.0f;
         const float delta = ImGui::GetIO().DeltaTime / duration;
         progress += open ? delta : -delta;
         return progress < 0 ? 0 : (progress > 1 ? 1 : progress);

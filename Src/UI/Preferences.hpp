@@ -34,6 +34,8 @@ namespace GraphicsHooks::UI
         SetMenuKey(field(L"Key", prefs.key));
         SetDpiScaling(field(L"DPI", prefs.dpi) != 0);
         SetAnimations(field(L"Animate", prefs.animate) != 0);
+        const int accent = field(L"AccentRGB", prefs.accent + 1);
+        if (accent >= 0 && accent <= 0x1000000) prefs.accent = accent - 1;
         return ok;
 #else
         (void)save;
