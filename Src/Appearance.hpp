@@ -10,6 +10,7 @@ namespace GraphicsHooks
         struct Preferences
         {
             Theme theme = Theme::Dark;
+            int accent = -1;
             float scale = 1.0f;
             float fontSize = BGH_FONT_SIZE;
             int key = BGH_MENU_KEY;
@@ -40,5 +41,13 @@ namespace GraphicsHooks
     }
     inline void SetDpiScaling(bool value) noexcept { Detail::prefs.dpi = value; }
     inline void SetAnimations(bool value) noexcept { Detail::prefs.animate = value; }
+    inline void ResetAccent() noexcept { Detail::prefs.accent = -1; }
+    inline void SetAccent(float r, float g, float b) noexcept
+    {
+        auto channel = [](float x) { return x >= 0 && x <= 1; };
+        if (!channel(r) || !channel(g) || !channel(b)) return;
+        auto rgb = [](float x) { return static_cast<int>(x * 255.f + .5f); };
+        Detail::prefs.accent = (rgb(r) << 16) | (rgb(g) << 8) | rgb(b);
+    }
     inline void ResetAppearance() noexcept { Detail::prefs = {}; }
 }
