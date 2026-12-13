@@ -79,6 +79,11 @@ namespace Nova
         ImVec4 Accent = ImVec4(0.231f, 0.427f, 0.769f, 1);
         ImVec4 Handle = ImVec4(0.96f, 0.96f, 0.97f, 1);
         ImVec4 TabSelected = ImVec4(0.212f, 0.212f, 0.239f, 1);
+        ImVec2 WindowPadding{16,16};
+        ImVec2 FramePadding{12,8};
+        ImVec2 ItemSpacing{10,12};
+        ImVec2 InnerSpacing{8,6};
+        float ScrollbarWidth = 12;
     };
 
     const Theme& DefaultTheme();
@@ -154,9 +159,11 @@ namespace Nova
         ImTextureRef Texture;
         ImVec2 UV0 = ImVec2(0, 0);
         ImVec2 UV1 = ImVec2(1, 1);
+        void (*Paint)(ImDrawList*, ImVec2, float, ImU32) = nullptr;
+        ImU32 Tint = IM_COL32_WHITE;
         explicit operator bool() const
         {
-            return Texture._TexData != nullptr || Texture._TexID != ImTextureID_Invalid;
+            return Paint || Texture._TexData != nullptr || Texture._TexID != ImTextureID_Invalid;
         }
     };
 
@@ -171,7 +178,7 @@ namespace Nova
         bool CenterTitle = false;
         bool ShowIcon = false;
         bool Maximized = false;
-        bool ShowSymbolsOnHover = false; // legacy compatibility; intentionally ignored (no symbols)
+        bool ShowSymbolsOnHover = false;
         Icon ApplicationIcon{};
         float TopRounding = 0.0f; // Already scaled, for flush overlay headers.
         float Height = 38.0f;
@@ -182,6 +189,8 @@ namespace Nova
         ImVec4 MinimizeColor = ImVec4(1.0f, 0.737f, 0.18f, 1);
         ImVec4 MaximizeColor = ImVec4(0.157f, 0.784f, 0.251f, 1);
         ImVec4 CloseColor = ImVec4(1.0f, 0.373f, 0.341f, 1);
+        bool Minimized = false;
+        bool ShowSymbols = false;
     };
 
     struct TitleBarResult
@@ -277,8 +286,108 @@ namespace Nova
         bool Dock = false;    // horizontal: floating rounded group, fit to its tabs; overrides MenuBar
         bool CenterDock = true; // center the dock and its tab group; false = left aligned
         bool StretchDock = false; // extend the rounded dock to Width (or the available width) without stretching the tabs
+        bool SlideSelection = false; // Opt in outside dock mode.
     };
     // Draws navigation only. Caller renders the selected page.
     bool Tabs(const char* id, const TabItem* items, int count, int* selected,
               const TabOptions& options = {}, const Theme& theme = DefaultTheme());
+
+    // Each navigation control returns true on a selection change.
+    bool AnimatedTabs(const char* id, const TabItem* items, int count, int* selected,
+                      const Theme& theme = DefaultTheme());
+    bool Sidebar(const char* id, const TabItem* items, int count, int* selected,
+                 float width = 128.0f, const Theme& theme = DefaultTheme());
+
+    // Attach to the preceding item. Delay is in seconds.
+    void Tooltip(const char* text, const Theme& theme = DefaultTheme(), float delay = 0.35f);
+
+    // Always call EndCard(), even when BeginCard() returns false.
+    bool BeginCard(const char* title, const Theme& theme = DefaultTheme());
+    void EndCard();
+
+    // Keep a separate state for each searchable control.
+    struct DropdownState
+    {
+        char Search[128]{};
+        bool KeepSearch = false;
+        int VisibleRows = 6;
+    };
+
+    bool SearchDropdown(const char* label, const char* const* items, int count,
+                        int* selected, DropdownState& state, const Theme& theme = DefaultTheme());
+    // selected must point to count bools. Pass nullptr for search to omit the search field.
+    bool MultiSelect(const char* label, const char* const* items, int count,
+                     bool* selected, DropdownState* search = nullptr, const Theme& theme = DefaultTheme());
+
+    enum class Decision { Pending, Confirmed, Cancelled };
+    struct Confirmation
+    {
+        bool Requested = false;
+        float Opacity = 0;
+        Decision Closing = Decision::Pending;
+        void Open() { Requested = true; }
+    };
+    Decision ConfirmDialog(const char* title, const char* message, Confirmation& state,
+                           const Theme& theme = DefaultTheme(),
+                           const char* confirm = "Confirm", const char* cancel = "Cancel");
+
+    struct ProgressOptions
+    {
+        float Height = 9;
+        float Duration = .16f;
+        bool ShowPercent = true;
+        bool Animate = true;
+    };
+    // Input is a fraction. The return value is the current animated fraction.
+    float ProgressBar(const char* label, float fraction, const ProgressOptions& options = {},
+                      const Theme& theme = DefaultTheme());
+}
+
+namespace Nova
+{
+    struct LayoutOptions
+    {
+        float MinColumnWidth = 180.0f;
+        ImVec2 Gap = {12, 12};
+        bool Resizable = false;
+        float SplitRatio = 0.5f; // Initial left share for two columns
+    };
+
+    // Starts in the first cell. Call EndColumns only on success.
+    bool BeginColumns(const char* id, int maximum, const LayoutOptions& options = {},
+                      const Theme& theme = DefaultTheme());
+    bool BeginColumns(int maximum, const LayoutOptions& options = {},
+                      const Theme& theme = DefaultTheme());
+    void NextColumn();
+    void EndColumns();
+
+    enum class Align { Start, Center, End };
+    void AlignedText(const char* text, Align horizontal = Align::Start,
+                     Align vertical = Align::Center, float height = 0,
+                     const Theme& theme = DefaultTheme());
+    void Gap(float height, const Theme& theme = DefaultTheme());
+    void SameLine(float spacing, const Theme& theme = DefaultTheme());
+}
+
+namespace Nova
+{
+    bool RangeSlider(const char* label, float* low, float* high, float minimum, float maximum,
+                     const Theme& theme = DefaultTheme());
+    bool Segmented(const char* id, const char* const* labels, int count, int* selected,
+                   const Theme& theme = DefaultTheme());
+    bool Knob(const char* label, float* value, float minimum, float maximum,
+              float diameter = 64, const Theme& theme = DefaultTheme());
+    bool VerticalSlider(const char* label, float* value, float minimum, float maximum,
+                        float height = 100, const Theme& theme = DefaultTheme());
+    bool Checkbox(const char* label, bool* value, const Theme& theme = DefaultTheme());
+    bool BeginContextMenu(const char* id, const Theme& theme = DefaultTheme());
+    void EndContextMenu();
+    enum class Indicator { Spinner, Dots };
+    void Loading(Indicator kind = Indicator::Spinner, float size = 22, const Theme& theme = DefaultTheme());
+    // End only when Begin returns true. Height is the expanded body in logical pixels.
+    bool BeginCollapsibleCard(const char* title, bool* open, float height, const Theme& theme = DefaultTheme());
+    void EndCollapsibleCard();
+    void Badge(const char* text, const ImVec4& color, const Theme& theme = DefaultTheme());
+    void MiniGraph(const char* id, const float* samples, int count, float minimum, float maximum,
+                   float height = 72, const Theme& theme = DefaultTheme());
 }
