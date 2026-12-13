@@ -44,11 +44,44 @@
     <ClInclude Include="Src\Appearance.hpp">
       <Filter>Src</Filter>
     </ClInclude>
+    <ClInclude Include="Src\UI\Elements.hpp">
+      <Filter>Src</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Console.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Window.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Src\UI\Style.hpp">
       <Filter>Src\UI</Filter>
     </ClInclude>
     <ClInclude Include="Src\UI\Preferences.hpp">
       <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Timeline.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Animation.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Fonts.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Icons.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Input.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Effects.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\Drawing.hpp">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Profiles.hpp">
+      <Filter>Src</Filter>
     </ClInclude>
     <ClInclude Include="Src\GraphicsHook.hpp">
       <Filter>Src</Filter>

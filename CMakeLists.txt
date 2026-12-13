@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(BasicGraphicsHook VERSION 1.0.0 LANGUAGES C CXX)
+project(BasicGraphicsHook VERSION 1.20.0 LANGUAGES C CXX)
 
 if(NOT WIN32)
     message(FATAL_ERROR "This graphics hook DLL supports Windows only")

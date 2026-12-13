@@ -2,6 +2,34 @@
 
 A Windows C++20 DLL for adding a Dear ImGui overlay to a graphics application you control. Choose a renderer at build time and write shared UI code in [App.cpp](Src/App.cpp). The default build uses DirectX 11 and NovaUI.
 
+**1.20.0-rc.1** is a source release candidate. Windows build and runtime validation are pending. Vulkan remains experimental.
+
+## Start here
+
+1. Build the project using the Windows instructions below.
+2. Open [Src/App.cpp](Src/App.cpp) to change the menu or draw on each frame. **Insert** toggles the menu.
+3. To try a feature, replace App.cpp in a working copy with one file from [Examples](Examples). Each example defines its own callbacks.
+
+The default menu displays the renderer and an optional FPS switch. The examples, console, profile storage and drawing effects are opt-in. The [API reference](Docs/API.md) covers configuration and callback lifetime.
+
+## Feature guide
+
+| Area | Guide | Example |
+| --- | --- | --- |
+| Window controls, themes and layout | [Window options](Docs/API.md#window-customization) | [Responsive cards](Examples/Layout.cpp) |
+| Widgets and context menus | [Advanced widgets](Docs/Advanced-widgets.md) | [Widget Playground](Examples/WidgetPlayground.cpp) |
+| Font selection and icons | [Fonts and icons](Docs/Fonts-and-icons.md) | [Type Studio](Examples/TypeStudio.cpp) |
+| Drawing layers | [Drawing](Docs/Drawing.md) | [Signal monitor](Examples/Drawing.cpp) |
+| Glows, shadows and gradients | [Effects](Docs/Effects.md) | [Effects Studio](Examples/EffectsStudio.cpp) |
+| Keyboard and mouse controls | [Input](Docs/Input.md) | [Input Lab](Examples/InputLab.cpp) |
+| Named settings | [Profiles](Docs/Profiles.md) | [Profile Studio](Examples/ProfileStudio.cpp) |
+| Synchronized animations | [Timelines](Docs/Timelines.md) | [Timeline Studio](Examples/TimelineStudio.cpp) |
+| Notifications and logs | [Console](Docs/API.md#gui-console) | [GUI console](Examples/Console.cpp) |
+
+## Updating from 1.0.0
+
+Keep your own App.cpp and port any customized switches into the new Config.hpp. Rebuild the complete project so the NovaUI headers and implementations stay in sync. Existing global appearance settings are independent of named profiles. See [release notes](CHANGELOG.md) for compatibility details.
+
 ## Build on Windows
 
 Install Visual Studio with Desktop development with C++, a Windows SDK and CMake 3.24 or newer. From Developer PowerShell, run one of these commands.
@@ -30,7 +58,7 @@ Vulkan headers are included. The system Vulkan runtime is required. Start the fr
 
 ## Customize the overlay
 
-Press **Insert** to toggle the menu. Under **Appearance**, choose a theme, change the shortcut or adjust scaling and animations. To reset preferences, close the host and delete `%LOCALAPPDATA%\BasicGraphicsHook\appearance.ini`.
+Press **Insert** to toggle the menu. The Appearance panel is hidden by default. To include it, call `GraphicsHooks::AppearancePanel();` inside `App::OnMenu()` where you want the settings to appear. To reset preferences, close the host and delete `%LOCALAPPDATA%\BasicGraphicsHook\appearance.ini`.
 
 - Set `USE_NOVA_UI` to `0` for standard Dear ImGui controls.
 - Set `ENABLE_IMGUI` to `0` to disable the UI and its callbacks.
