@@ -5,6 +5,23 @@ you control. Select a renderer and customize your UI in one application file.
 
 **Version:** 1.26.0-rc.1 · x86 / x64 · Nova UI included
 
+![Widget Playground example](Docs/Previews/widgets.png)
+
+<details>
+<summary>Preview gallery — effects and drawing examples</summary>
+
+**Effects Studio**
+
+![Effects Studio](Docs/Previews/effects.png)
+
+**Drawing**
+
+![Signal monitor and drawing controls](Docs/Previews/drawing.png)
+
+</details>
+
+Previews are offscreen renders of the actual example UI.
+
 ## Features
 
 - DirectX 9, 10, 11, 12, OpenGL and experimental Vulkan.
