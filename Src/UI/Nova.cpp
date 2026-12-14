@@ -9,4 +9,8 @@
 #include "../../Ext/NovaUI/src/advanced.cpp"
 #include "../../Ext/NovaUI/src/titlebar.cpp"
 #include "../../Ext/NovaUI/src/textbox.cpp"
+#include "../../Ext/NovaUI/src/structure.cpp"
+#include "../../Ext/NovaUI/src/workspace.cpp"
+#include "../../Ext/NovaUI/src/forms.cpp"
+#include "../../Ext/NovaUI/src/collection.cpp"
 #endif

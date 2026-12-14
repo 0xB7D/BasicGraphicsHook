@@ -379,7 +379,8 @@ on the next frame. Pass GetNovaTheme() to individual widgets. Saved accent
 overrides remain in effect until ResetAccent(). The framework manages DPI,
 scale and font size through SetDpiScaling, SetScale and SetFontSize. Use
 UseEmbeddedFont in OnInitialize for custom font data. Nova::ClearTheme()
-returns to the existing appearance settings. No new presets are installed.
+returns to the existing appearance settings. Seven Nova visual styles are available
+through `Nova::ThemeForStyle`; see [Nova UI integration](NovaUI.md).
 
 ### Confirmation dialog
 

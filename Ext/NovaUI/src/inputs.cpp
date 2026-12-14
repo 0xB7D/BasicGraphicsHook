@@ -196,9 +196,9 @@ namespace Nova
         {
             auto* draw = ImGui::GetWindowDrawList();
             const auto finish = start+ImVec2(width,height);
-            draw->AddRectFilled(start,finish,Detail::Color(t.Surface),height*.5f);
+            draw->AddRectFilled(start,finish,Detail::Color(t.Surface),Detail::Ember(t)?Detail::Px(2,t):height*.5f);
             if (value > 0)
-                draw->AddRectFilled(start,start+ImVec2(width*value,height),Detail::Color(t.Accent),height*.5f);
+                draw->AddRectFilled(start,start+ImVec2(width*value,height),Detail::Color(t.Accent),Detail::Ember(t)?Detail::Px(2,t):height*.5f);
         }
         ImGui::EndGroup();
         return value;

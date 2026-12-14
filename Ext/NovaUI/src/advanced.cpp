@@ -58,9 +58,21 @@ namespace Nova
         Label(d,{r.Min,{split,r.Min.y+text}},label,t.Text,{0,0});
         Label(d,{{split,r.Min.y},{r.Max.x,r.Min.y+text}},buf,t.Muted,{1,0});
         float y=r.Max.y-Px(12,t);
-        Advanced::Track(d,{start,y},{start+length,y},Px(5,t),t.Border);
-        Advanced::Track(d,{x(*low),y},{x(*high),y},Px(5,t),t.Accent);
-        for(float v : {*low,*high}) d->AddCircleFilled({x(v),y},radius,Color(t.Handle));
+        Advanced::Track(d,{start,y},{start+length,y},Px(Mono(t)?2:(Nebula(t)||Vanguard(t)||Ember(t)||Slate(t))?3:5,t),t.Border);
+        Advanced::Track(d,{x(*low),y},{x(*high),y},Px(Mono(t)?2:(Nebula(t)||Vanguard(t)||Ember(t)||Slate(t))?3:5,t),t.Accent);
+        for(float v : {*low,*high})
+        {
+            if (Nebula(t)) { auto glow=t.Accent;glow.w*=.16f;d->AddCircleFilled({x(v),y},radius+Px(3,t),Color(glow)); }
+            if(Slate(t))
+            {
+                d->AddCircleFilled({x(v),y},Px(6,t),Color(t.Window));
+                d->AddCircle({x(v),y},Px(6,t),Color(t.Accent),0,Px(1.7f,t));
+            }
+            else if(Mono(t)) d->AddCircleFilled({x(v),y},Px(4.5f,t),Color(t.Handle));
+            else if(Ember(t)) d->AddRectFilled({x(v)-Px(4,t),y-Px(5,t)},{x(v)+Px(4,t),y+Px(5,t)},Color(t.Handle),Px(2,t));
+            else if(Vanguard(t)) d->AddRectFilled({x(v)-Px(3.5f,t),y-radius},{x(v)+Px(3.5f,t),y+radius},Color(t.Handle),Px(1,t));
+            else d->AddCircleFilled({x(v),y},Nebula(t)?radius*.8f:radius,Color(t.Handle));
+        }
         return initialLow!=*low || initialHigh!=*high;
     }
 
@@ -75,14 +87,19 @@ namespace Nova
         float width=r.GetWidth()/count;
         if (ImGui::IsItemClicked()) *selected=ImClamp(int((ImGui::GetIO().MousePos.x-r.Min.x)/width),0,count-1);
         auto* d=ImGui::GetWindowDrawList();
-        Frame(d,r,t.Surface,t.Border,Px(t.Rounding,t),Px(t.BorderSize,t));
+        if (Mono(t)) d->AddLine({r.Min.x,r.Max.y-1},{r.Max.x,r.Max.y-1},Color(t.Border));
+        else if (Orbit(t)) FloatingFrame(d,r,t.Surface,t,Pill(r),.1f);
+        else Frame(d,r,t.Surface,t.Border,Px(t.Rounding,t),Px(t.BorderSize,t));
         float pos=Animate(ImGui::GetItemID(),"segment",float(*selected),t,t.Animations.DockSelection);
         float pad=ImMin(width*.2f,Px(3,t));
-        d->AddRectFilled({r.Min.x+pos*width+pad,r.Min.y+pad},{r.Min.x+(pos+1)*width-pad,r.Max.y-pad},
-                         Color(t.Accent),Px(ImMax(0.f,t.Rounding-2),t));
+        if(!Mono(t)) d->AddRectFilled({r.Min.x+pos*width+pad,r.Min.y+pad},{r.Min.x+(pos+1)*width-pad,r.Max.y-pad},
+                         Color(Orbit(t)?t.TabSelected:t.Accent),Orbit(t)&&!Vanguard(t)&&!Ember(t)&&!Slate(t)?(r.GetHeight()-2*pad)*.5f:Px(ImMax(0.f,t.Rounding-2),t));
+        if(Vanguard(t)||Mono(t)||Ember(t)||Slate(t))
+            d->AddRectFilled({r.Min.x+pos*width+pad,r.Max.y-pad-Px(2,t)},
+                             {r.Min.x+(pos+1)*width-pad,r.Max.y-pad},Color(t.Accent));
         for (int i=0;i<count;++i)
             Label(d,{{r.Min.x+i*width,r.Min.y},{r.Min.x+(i+1)*width,r.Max.y}},labels[i],
-                  i==*selected?t.Handle:t.Text,{.5f,.5f});
+                  i==*selected?(Slate(t)?t.Accent:t.Handle):Mono(t)?t.Muted:t.Text,{.5f,.5f});
         return old!=*selected;
     }
 
@@ -114,11 +131,11 @@ namespace Nova
                 ImVec2 center{cx,top+h*.5f};
                 float radius=h*.44f, angle=2.35619f+f*4.71239f;
                 d->PathArcTo(center,radius,2.35619f,7.06858f);
-                d->PathStroke(Color(t.Border),Px(4,t));
+                d->PathStroke(Color(t.Border),Px(Mono(t)?2:4,t));
                 if (f>0)
                 {
                     d->PathArcTo(center,radius,2.35619f,angle);
-                    d->PathStroke(Color(t.Accent),Px(4,t));
+                    d->PathStroke(Color(t.Accent),Px(Mono(t)?2:4,t));
                 }
                 d->AddCircleFilled(center+ImVec2(std::cos(angle),std::sin(angle))*radius,Px(4,t),Color(t.Handle));
                 char buf[24]; std::snprintf(buf,sizeof buf,"%.0f",*value);
@@ -127,9 +144,10 @@ namespace Nova
             else
             {
                 float y=bottom-pad-f*(h-2*pad);
-                Track(d,{cx,top+pad},{cx,bottom-pad},Px(6,t),t.Border);
-                Track(d,{cx,y},{cx,bottom-pad},Px(6,t),t.Accent);
-                d->AddRectFilled({cx-Px(12,t),y-pad},{cx+Px(12,t),y+pad},Color(t.Handle),Px(3,t));
+                Track(d,{cx,top+pad},{cx,bottom-pad},Px(Mono(t)?2:6,t),t.Border);
+                Track(d,{cx,y},{cx,bottom-pad},Px(Mono(t)?2:6,t),t.Accent);
+                if(Mono(t)) d->AddCircleFilled({cx,y},Px(4.5f,t),Color(t.Handle));
+                else d->AddRectFilled({cx-Px(12,t),y-pad},{cx+Px(12,t),y+pad},Color(t.Handle),Px(3,t));
                 if (ImGui::IsItemHovered() || ImGui::IsItemActive()) ImGui::SetTooltip("%.2f",*value);
             }
             Label(d,{{r.Min.x,bottom},r.Max},label,t.Text,{.5f,1});
@@ -157,12 +175,12 @@ namespace Nova
         float f=Animate(ImGui::GetItemID(),"check",*value?1.f:0.f,t,t.Animations.Toggle);
         auto* d=ImGui::GetWindowDrawList();
         Frame(d,{r.Min,r.Min+ImVec2(side,side)},Mix(ImGui::IsItemHovered()?t.Hover:t.Surface,t.Accent,f),
-              Mix(t.Border,t.Accent,f),Px(5,t),Px(t.BorderSize,t));
+              Mix(t.Border,t.Accent,f),Px(Mono(t)?2:5,t),Px(Mono(t)?1:t.BorderSize,t));
         if (f>0)
         {
             auto a=r.Min+ImVec2(.2f,.5f)*side,b=r.Min+ImVec2(.43f,.73f)*side,c=r.Min+ImVec2(.81f,.28f)*side;
-            d->AddLine(a,ImLerp(a,b,ImSaturate(f*3)),Color(t.Handle),Px(2,t));
-            if (f>.33334f) d->AddLine(b,ImLerp(b,c,ImSaturate((f*3-1)*.5f)),Color(t.Handle),Px(2,t));
+            d->AddLine(a,ImLerp(a,b,ImSaturate(f*3)),Color((Mono(t)||Ember(t)||Slate(t))?t.Window:t.Handle),Px(2,t));
+            if (f>.33334f) d->AddLine(b,ImLerp(b,c,ImSaturate((f*3-1)*.5f)),Color((Mono(t)||Ember(t)||Slate(t))?t.Window:t.Handle),Px(2,t));
         }
         Label(d,{{r.Min.x+side+Px(9,t),r.Min.y},r.Max},label,t.Text,{0,.5f});
         return click;
@@ -219,7 +237,7 @@ namespace Nova
         if (!ImGui::IsItemVisible()) return;
         auto r=Advanced::Bounds();
         auto* d=ImGui::GetWindowDrawList();
-        d->AddRectFilled(r.Min,r.Max,Color(Mix(t.Surface,color,.15f)),r.GetHeight()*.5f);
+        if(!Mono(t)) d->AddRectFilled(r.Min,r.Max,Color(Mix(t.Surface,color,.15f)),ControlRadius(t,r));
         Label(d,r,text,color,{.5f,.5f});
     }
 
@@ -231,7 +249,15 @@ namespace Nova
         auto r=Advanced::Bounds();
         float f=Animate(ImGui::GetItemID(),"card-open",*open?1.f:0.f,t,t.Animations.TabContent);
         auto* d=ImGui::GetWindowDrawList();
-        Frame(d,r,ImGui::IsItemHovered()?t.Hover:t.Surface,t.Border,Px(t.Rounding,t),Px(t.BorderSize,t));
+        if (Slate(t)) Frame(d,r,t.TitleBar,t.Border,Px(t.Rounding,t),0);
+        else if (Ember(t))
+        {
+            Frame(d,r,Mix(t.Window,t.Hover,.4f),t.Border,Px(t.Rounding,t),Px(t.BorderSize,t));
+            d->AddRectFilled({r.Min.x,r.Min.y+Px(4,t)},{r.Min.x+Px(3,t),r.Max.y-Px(4,t)},Color(t.Accent),Px(1,t));
+        }
+        else if (Mono(t)) d->AddLine({r.Min.x,r.Max.y-1},{r.Max.x,r.Max.y-1},Color(t.Border));
+        else if (Nebula(t)) FloatingFrame(d,r,ImGui::IsItemHovered()?t.Hover:t.Surface,t,Pill(r),ImGui::IsItemHovered()?.3f:0);
+        else Frame(d,r,ImGui::IsItemHovered()?t.Hover:t.Surface,t.Border,Px(t.Rounding,t),Px(t.BorderSize,t));
         float angle=f*IM_PI*.5f;
         ImVec2 mid{r.Min.x+Px(17,t),r.GetCenter().y};
         ImVec2 axis=ImVec2(std::cos(angle),std::sin(angle))*Px(5,t),perp{-axis.y,axis.x};
@@ -242,7 +268,7 @@ namespace Nova
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha,ImGui::GetStyle().Alpha*f);
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,Px(t.Rounding,t));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,Px(ImVec2(10,8),t));
-        ImGui::PushStyleColor(ImGuiCol_ChildBg,Mix(t.Surface,t.Window,.35f));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg,Mono(t)?ImVec4(0,0,0,0):Mix(t.Surface,t.Window,.35f));
         auto flags=f<1 ? ImGuiWindowFlags_NoInputs|ImGuiWindowFlags_NoScrollbar : 0;
         if (ImGui::BeginChild("##body",{0,ImMax(1.f,Px(height,t)*f)},ImGuiChildFlags_AlwaysUseWindowPadding,flags))
             return true;

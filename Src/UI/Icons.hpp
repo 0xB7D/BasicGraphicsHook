@@ -2,7 +2,7 @@
 #include <imgui.h>
 #include <cmath>
 #if USE_NOVA_UI
-#include <nova/nova.hpp>
+#include <nova/icons.hpp>
 #endif
 
 namespace GraphicsHooks::Icons

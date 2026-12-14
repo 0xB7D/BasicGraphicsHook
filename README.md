@@ -2,7 +2,29 @@
 
 A Windows C++20 DLL for adding a Dear ImGui overlay to a graphics application you control. Choose a renderer at build time and write shared UI code in [App.cpp](Src/App.cpp). The default build uses DirectX 11 and NovaUI.
 
-**1.20.0-rc.1** is a source release candidate. Windows build and runtime validation are pending. Vulkan remains experimental.
+**1.25.0-rc.1** is a source release candidate. Windows build and runtime validation are pending. Vulkan remains experimental.
+
+## Nova UI 1.25
+
+The bundled library now matches [standalone Nova UI](https://github.com/0xB7D/NovaUI).
+All seven themes and the new widgets are available from the same API. The existing
+default menu remains unchanged; opt in to the new styles in your own app.
+
+```cpp
+// App::OnInitialize(), with USE_NOVA_UI enabled:
+Nova::SetTheme(Nova::ThemeForStyle(Nova::VisualStyle::Vanguard));
+
+// App::OnMenu():
+Nova::ButtonOptions options;
+options.Image = Nova::Icons::Image(Nova::Icons::Folder);
+options.ImagePosition = Nova::IconPosition::Right;
+if (Nova::Button("Open", options, GraphicsHooks::GetNovaTheme()))
+{
+    // Your action.
+}
+```
+
+See the [Nova UI integration guide](Docs/NovaUI.md) for the new components.
 
 ## Start here
 

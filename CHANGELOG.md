@@ -1,5 +1,14 @@
 # BasicGraphicsHook releases
 
+## 1.25.0-rc.1
+
+- Sync the complete Nova UI core and optional headers with standalone Nova UI v1.25.0-rc.1.
+- Seven visual styles, full-height vertical navigation and an animated inline color picker.
+- Structure widgets, workspace tools, forms, collections and feedback components from v1.21–v1.24.
+- Image and icon buttons, images next to button and toggle labels, toggle-thumb icons and 32 built-in vector painters.
+- Preserve the existing default application, hook backends, renderer selection, settings and callback API. Existing optional GraphicsHooks helpers remain available.
+- The bundled Nova unity translation unit passes the standalone 1,610-check widget suite and extras tests on the Linux host. Windows DLL build and in-host runtime validation remain pending.
+
 ## 1.20.0-rc.1
 
 This candidate collects the optional UI features developed since 1.0.0. The Windows build matrix and in-host runtime checks remain pending.

@@ -28,7 +28,9 @@ namespace Nova
         const ImVec2 p = ImGui::GetCursorScreenPos();
         const ImRect outer(p,p+ImVec2(width,height));
         auto* d = w->DrawList;
-        d->AddRectFilled(outer.Min,outer.Max,Color(t.Surface),Px(t.Rounding,t));
+        if (Mono(t)) d->AddRectFilled(outer.Min,outer.Max,Color(t.Surface),Px(t.Rounding,t));
+        else if (Orbit(t)) FloatingFrame(d,outer,t.Surface,t,multiline?Px(t.Rounding,t):Pill(outer),0);
+        else d->AddRectFilled(outer.Min,outer.Max,Color(t.Surface),Px(t.Rounding,t));
         bool changed = false;
         ImGui::SetCursorScreenPos(p+ImVec2(left,0));
         const float fieldW = ImMax(1.0f,width-left-right);
@@ -88,7 +90,16 @@ namespace Nova
         }
         const ImGuiID animId=w->GetID("##border");
         const float f=Animate(animId,"focus",focus?1.0f:0.0f,t,t.Animations.TextFocus);
-        if (t.BorderSize>0)
+        if (Mono(t))
+            d->AddLine({outer.Min.x,outer.Max.y-1},{outer.Max.x,outer.Max.y-1},Color(Mix(hover?t.Muted:t.Border,t.Accent,f)),Px(1,t));
+        else if (Slate(t) && (f>.001f || hover))
+            d->AddLine({outer.Min.x+Px(6,t),outer.Max.y-1},{outer.Max.x-Px(6,t),outer.Max.y-1},Color(Mix(t.Border,t.Accent,f)),Px(1,t));
+        else if (Nebula(t) && (f>.001f || hover))
+        {
+            auto edge=t.Accent; edge.w*=.18f+.53f*f;
+            d->AddRect(outer.Min,outer.Max,Color(edge),multiline?Px(t.Rounding,t):Pill(outer),0,Px(1,t));
+        }
+        else if (t.BorderSize>0 && (!Orbit(t) || f>.001f || hover))
             d->AddRect(outer.Min,outer.Max,Color(Mix(hover?t.Muted:t.Border,t.Accent,f)),Px(t.Rounding,t),0,Px(t.BorderSize,t));
         // Reserve the entire rect, even when the native input occupies only part of it.
         ImGui::SetCursorScreenPos(p);

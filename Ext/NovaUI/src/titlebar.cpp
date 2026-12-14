@@ -35,8 +35,28 @@ namespace Nova
             return result;
         }
         auto* d = window->DrawList;
-        d->AddRectFilled(bar.Min, bar.Max, Color(t.TitleBar), c.TopRounding, c.Minimized && ImGui::GetWindowHeight() <= h+4 ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
-        if (!c.Minimized) d->AddLine(ImVec2(bar.Min.x, bar.Max.y - 1), ImVec2(bar.Max.x, bar.Max.y - 1), Color(t.Border));
+        if (Slate(t))
+        {
+            d->AddRectFilled(bar.Min,bar.Max,Color(t.TitleBar));
+            d->AddLine({bar.Min.x,bar.Max.y-1},{bar.Max.x,bar.Max.y-1},Color(t.Surface));
+        }
+        else if (Ember(t))
+        {
+            d->AddRectFilled(bar.Min,bar.Max,Color(t.TitleBar));
+            d->AddLine({bar.Min.x,bar.Max.y-1},{bar.Max.x,bar.Max.y-1},Color(t.Border));
+            d->AddRectFilled({bar.Min.x,bar.Min.y},{bar.Max.x,bar.Min.y+Px(2,t)},Color(Mix(t.Border,t.Accent,.72f)));
+        }
+        else if (Vanguard(t))
+        {
+            d->AddRectFilled(bar.Min,bar.Max,Color(t.TitleBar));
+            d->AddLine({bar.Min.x,bar.Max.y-1},{bar.Max.x,bar.Max.y-1},Color(t.Border));
+            d->AddLine({bar.Min.x,bar.Max.y-1},{bar.Min.x+ImMin(width,Px(120,t)),bar.Max.y-1},Color(t.Accent),Px(2,t));
+        }
+        else if (!Orbit(t))
+        {
+            d->AddRectFilled(bar.Min, bar.Max, Color(t.TitleBar), c.TopRounding, c.Minimized && ImGui::GetWindowHeight() <= h+4 ? ImDrawFlags_RoundCornersAll : ImDrawFlags_RoundCornersTop);
+            if (!c.Minimized) d->AddLine(ImVec2(bar.Min.x, bar.Max.y - 1), ImVec2(bar.Max.x, bar.Max.y - 1), Color(t.Border));
+        }
         struct Control { const char* Id; bool Visible; ImVec4 Col; WindowAction Action; };
         const Control controls[] = {
             {"Minimize", c.ShowMinimize, c.MinimizeColor, WindowAction::Minimize},
@@ -49,6 +69,11 @@ namespace Nova
         const float controlsWidth = result.VisibleControls * slot;
         const float left = ImMax(bar.Min.x, bar.Max.x - pad - controlsWidth);
         result.DragMax.x = result.VisibleControls ? left : bar.Max.x;
+        if (Orbit(t) && !Vanguard(t) && !Mono(t) && !Ember(t) && !Slate(t) && result.VisibleControls)
+        {
+            ImRect capsule({left,bar.Min.y+Px(5,t)},{bar.Max.x-pad,bar.Max.y-Px(5,t)});
+            FloatingFrame(d,capsule,t.TitleBar,t,Pill(capsule),.2f);
+        }
         float x = left;
         for (const auto& control : controls)
         {
@@ -66,17 +91,32 @@ namespace Nova
                 const float pressAmount = Animate(buttonId,"press",held?1.0f:0.0f,t,t.Animations.WindowControlPress);
                 const float radius = ImMin(diameter,hit.GetWidth())*.5f*(1.0f-.12f*pressAmount);
                 const ImVec4 fill = Mix(Mix(control.Col,t.Handle,hoverAmount*.16f),t.Pressed,pressAmount*.18f);
-                d->AddCircleFilled(center,radius,Color(fill));
-                ImGui::RenderNavCursor(hit, buttonId);
-                if (c.ShowSymbols || (c.ShowSymbolsOnHover && hover))
+                if (Orbit(t))
                 {
-                    const auto ink = Color(ImVec4(.065f,.07f,.09f,.95f));
+                    if(hoverAmount>.001f)
+                    {
+                        auto c=Color(Mix(t.Hover,control.Col,hoverAmount*.22f));
+                        if(Vanguard(t)||Mono(t)||Ember(t)||Slate(t)) d->AddRectFilled(hit.Min+ImVec2(1,Px(5,t)),hit.Max-ImVec2(1,Px(5,t)),c,Px(2,t));
+                        else d->AddCircleFilled(center,radius+Px(3,t),c);
+                    }
+                }
+                else d->AddCircleFilled(center,radius,Color(fill));
+                ImGui::RenderNavCursor(hit, buttonId);
+                if (Orbit(t) || c.ShowSymbols || (c.ShowSymbolsOnHover && hover))
+                {
+                    const auto ink = Color(Orbit(t)?Mix(t.Muted,control.Col,hoverAmount):ImVec4(.065f,.07f,.09f,.95f));
                     const float arm = radius*.46f;
                     const float stroke = ImMax(1.f,Px(1.4f,t));
                     if (control.Action == WindowAction::Close)
                     {
                         d->AddLine(center-ImVec2(arm,arm),center+ImVec2(arm,arm),ink,stroke);
                         d->AddLine(center-ImVec2(arm,-arm),center+ImVec2(arm,-arm),ink,stroke);
+                    }
+                    else if (Orbit(t) && control.Action==WindowAction::MaximizeRestore)
+                    {
+                        if (c.Maximized)
+                            d->AddRect(center-ImVec2(arm*.55f,arm*1.3f),center+ImVec2(arm*1.3f,arm*.55f),ink,1,0,stroke);
+                        d->AddRect(center-ImVec2(arm,arm),center+ImVec2(arm,arm),ink,1,0,stroke);
                     }
                     else
                     {
