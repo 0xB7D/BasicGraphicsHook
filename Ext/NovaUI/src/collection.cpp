@@ -411,3 +411,167 @@ namespace Nova
         return !std::isfinite(initial)||initial!=*offset;
     }
 }
+
+namespace Nova
+{
+    namespace
+    {
+        // Unlike widget labels, file names may contain literal "##" or "###".
+        void ListViewCell(ImDrawList* draw,ImVec2 min,ImVec2 max,const char* text,ImVec4 tint)
+        {
+            if(!text||!*text||max.x<=min.x||max.y<=min.y)return;
+            ImGui::PushStyleColor(ImGuiCol_Text,tint);
+            draw->PushClipRect(min,max,true);
+            ImGui::RenderTextEllipsis(draw,min,max,max.x,text,text+std::strlen(text),nullptr);
+            draw->PopClipRect();
+            ImGui::PopStyleColor();
+        }
+    }
+
+    ListViewResult ListView(const char* id,const ListViewColumn* columns,int columnCount,
+                            const ListViewRow* rows,int rowCount,const char* selectedKey,
+                            ListViewState& state,const ListViewOptions& o,const Theme& t)
+    {
+        ListViewResult result;
+        if(!id||!columns||columnCount<1||columnCount>64||rowCount<0||(rowCount&&!rows)||
+           ImGui::GetCurrentWindow()->SkipItems||!std::isfinite(o.Height)||
+           !std::isfinite(o.RowHeight)||!std::isfinite(o.RowSpacing)||!std::isfinite(o.HeaderHeight)||
+           !std::isfinite(o.Padding)||!std::isfinite(o.CellPadding)||!std::isfinite(o.IconSize)||
+           !std::isfinite(t.Scale)||t.Scale<=0)return result;
+        if(state.SortColumn<-1||state.SortColumn>=columnCount||
+           (state.SortColumn>=0&&!columns[state.SortColumn].Sortable))
+        {state.SortColumn=-1;state.Descending=false;}
+        const float row=ImMax(ImGui::GetFontSize()+Px(6,t),Px(ImClamp(o.RowHeight,1.f,200.f),t));
+        const float gap=Px(ImClamp(o.RowSpacing,0.f,32.f),t), inset=Px(ImClamp(o.Padding,0.f,32.f),t);
+        const float cellPad=Px(ImClamp(o.CellPadding,0.f,32.f),t);
+        const float header=o.ShowHeader?ImMax(ImGui::GetFontSize()+Px(6,t),Px(ImClamp(o.HeaderHeight,1.f,100.f),t)):0;
+        const float rounding=Px(ImClamp(t.Rounding,0.f,16.f),t);
+        const auto panel=Mix(t.Window,t.Surface,.45f);
+        const float height=o.Height<=0?0:Px(ImClamp(o.Height,1.f,100000.f),t);
+        ImGui::PushID(id);
+        ImGui::BeginDisabled(!o.Enabled);
+        ImGui::PushStyleColor(ImGuiCol_ChildBg,panel);
+        ImGui::PushStyleColor(ImGuiCol_Border,Mix(t.Window,t.Border,.70f));
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,rounding);
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize,Px(ImClamp(t.BorderSize,0.f,3.f),t));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,{inset,inset});
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,{0,gap});
+        if(ImGui::BeginChild("panel",{0,height},ImGuiChildFlags_Borders|ImGuiChildFlags_AlwaysUseWindowPadding,
+                             ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse))
+        {
+            const float available=ImGui::GetContentRegionAvail().x;
+            const float bodyHeight=ImGui::GetContentRegionAvail().y-(o.ShowHeader?header+gap:0);
+            if(available>1&&bodyHeight>1)
+            {
+                const bool scroll=double(rowCount)*(row+gap)-gap>bodyHeight;
+                const float width=ImMax(1.f,available-(scroll?ImGui::GetStyle().ScrollbarSize:0.f));
+                float widths[64]{},fixed=0;int stretch=0;
+                for(int c=0;c<columnCount;++c)
+                {
+                    if(std::isfinite(columns[c].Width)&&columns[c].Width>0)
+                    {widths[c]=Px(ImMin(columns[c].Width,100000.f),t);fixed+=widths[c];}
+                    else ++stretch;
+                }
+                // Stretch columns retain some space even when fixed widths exceed the panel.
+                const float reserve=stretch?ImMin(width*.65f,Px(64.f,t)*stretch):0;
+                const float factor=fixed>0?ImMin(1.f,(width-reserve)/fixed):1;
+                const float flex=stretch?(width-fixed*factor)/stretch:0;
+                for(int c=0;c<columnCount;++c)widths[c]=widths[c]>0?widths[c]*factor:flex;
+                if(!stretch)widths[0]+=ImMax(0.f,width-fixed*factor);
+                if(o.ShowHeader)
+                {
+                    const auto h=ImGui::GetCursorScreenPos();float x=h.x;
+                    for(int c=0;c<columnCount;++c)
+                    {
+                        if(widths[c]<1){x+=widths[c];continue;}
+                        ImGui::SetCursorScreenPos({x,h.y});ImGui::PushID(c);
+                        ImGui::BeginDisabled(!columns[c].Sortable);
+                        if(ImGui::InvisibleButton("sort",{widths[c],header},ImGuiButtonFlags_EnableNav))
+                        {
+                            if(state.SortColumn==c)state.Descending=!state.Descending;
+                            else {state.SortColumn=c;state.Descending=false;}
+                            result.SortChanged=true;
+                        }
+                        auto* d=ImGui::GetWindowDrawList();
+                        if(ImGui::IsItemHovered())d->AddRectFilled({x,h.y},{x+widths[c],h.y+header},Color(t.Hover),rounding);
+                        const float pad=ImMin(cellPad,widths[c]*.2f);
+                        const float ty=h.y+(header-ImGui::GetFontSize())*.5f;
+                        const bool sorted=state.SortColumn==c;
+                        const float arrow=sorted&&widths[c]>Px(28,t)?Px(12,t):0;
+                        ListViewCell(d,{x+pad,ty},{x+widths[c]-pad-arrow,h.y+header},columns[c].Label,sorted?t.Text:t.Muted);
+                        if(arrow>0)
+                        {
+                            const float ax=x+widths[c]-pad-Px(4,t),ay=h.y+header*.5f,r=Px(3,t);
+                            const float sign=state.Descending?-1.f:1.f;
+                            d->AddTriangleFilled({ax-r,ay+sign*r},{ax+r,ay+sign*r},{ax,ay-sign*r},Color(t.Muted));
+                        }
+                        ImGui::EndDisabled();ImGui::PopID();x+=widths[c];
+                    }
+                    ImGui::SetCursorScreenPos({h.x,h.y+header+gap});
+                    ImGui::GetWindowDrawList()->AddLine({h.x,h.y+header},{h.x+width,h.y+header},Color(Mix(t.Window,t.Border,.7f)));
+                }
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,{0,0});
+                if(ImGui::BeginChild("rows",{0,0},ImGuiChildFlags_None,ImGuiWindowFlags_NoBackground))
+                {
+                    const ImGuiID keySeed=ImGui::GetID("list-row");
+                    ImGuiListClipper clipper;clipper.Begin(rowCount,row+gap);
+                    while(clipper.Step())for(int i=clipper.DisplayStart;i<clipper.DisplayEnd;++i)
+                    {
+                        const auto& item=rows[i];
+                        // Hash bytes rather than ImGui label syntax so ### is literal in keys.
+                        ImGui::PushOverrideID(item.Key?ImHashData(item.Key,std::strlen(item.Key),keySeed):ImHashData(&i,sizeof i,keySeed));
+                        ImGui::BeginDisabled(!item.Enabled||!item.Key);
+                        const auto p=ImGui::GetCursorScreenPos();
+                        const bool clicked=ImGui::InvisibleButton("row",{width,row},ImGuiButtonFlags_EnableNav);
+                        const bool hovered=ImGui::IsItemHovered();
+                        const bool twice=hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+                        const bool enter=!IsDisabled()&&ImGui::IsItemFocused()&&ImGui::IsKeyPressed(ImGuiKey_Enter,false);
+                        if(clicked||twice||enter)result.Clicked=i;
+                        if(twice||enter)result.Activated=i;
+                        const bool selected=item.Key&&selectedKey&&std::strcmp(item.Key,selectedKey)==0;
+                        if(ImGui::IsItemVisible())
+                        {
+                            auto* d=ImGui::GetWindowDrawList();
+                            const ImVec2 end=p+ImVec2(width,row);
+                            if(selected||hovered)
+                            {
+                                const auto fill=selected?Mix(t.Surface,t.Accent,.25f):Mix(panel,t.Hover,.72f);
+                                d->AddRectFilled(p,end,Color(fill),rounding);
+                                if(selected&&t.BorderSize>0)d->AddRect(p,end,Color(Mix(fill,t.Accent,.45f)),rounding,0,Px(t.BorderSize,t));
+                            }
+                            if(ImGui::IsItemFocused()&&!IsDisabled())
+                                d->AddRect(p,end,Color(t.Accent),rounding,0,Px(1,t));
+                            const float ty=p.y+(row-ImGui::GetFontSize())*.5f;
+                            float x=p.x;
+                            for(int c=0;c<columnCount;++c)
+                            {
+                                const float pad=ImMin(cellPad,widths[c]*.2f);
+                                float left=x+pad;const float right=x+widths[c]-pad;
+                                if(c==0&&(item.Image||o.ReserveIconSpace))
+                                {
+                                    const float icon=ImMin(Px(ImClamp(o.IconSize,0.f,100.f),t),ImMin(row-Px(4,t),ImMax(0.f,right-left)));
+                                    if(item.Image&&icon>0)
+                                        DrawIcon(d,item.Image,{left,p.y+(row-icon)*.5f},icon);
+                                    left+=icon+(icon>0?Px(9,t):0);
+                                }
+                                const char* text=item.Cells&&c<item.CellCount?item.Cells[c]:nullptr;
+                                ListViewCell(d,{left,ty},{right,p.y+row},text,c==0?t.Text:selected?Mix(t.Muted,t.Text,.65f):t.Muted);
+                                if(hovered&&text&&ImGui::CalcTextSize(text,nullptr,false).x>right-left&&
+                                   ImGui::GetIO().MousePos.x>=x&&ImGui::GetIO().MousePos.x<x+widths[c])
+                                    ImGui::SetTooltip("%s",text);
+                                x+=widths[c];
+                            }
+                        }
+                        ImGui::EndDisabled();ImGui::PopID();
+                    }
+                    if(!rowCount&&o.EmptyText)ImGui::TextDisabled("%s",o.EmptyText);
+                }
+                ImGui::EndChild();ImGui::PopStyleVar();
+            }
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleVar(4);ImGui::PopStyleColor(2);
+        ImGui::EndDisabled();ImGui::PopID();
+        return result;
+    }
+}

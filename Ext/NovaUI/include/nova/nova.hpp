@@ -8,7 +8,7 @@
 
 namespace Nova
 {
-    inline constexpr const char* Version = "1.25.0-rc.1";
+    inline constexpr const char* Version = "1.26.0-rc.1";
 
     enum class SliderStyle { Default, Classic, Integrated };
 
@@ -665,6 +665,53 @@ namespace Nova
 
 namespace Nova
 {
+    struct ListViewColumn
+    {
+        const char* Label = "";
+        float Width = 0; // logical pixels; zero stretches, fixed columns shrink in narrow views
+        bool Sortable = true;
+    };
+    struct ListViewRow
+    {
+        const char* Key = nullptr; // required unique stable ID, independent of order
+        const char* const* Cells = nullptr;
+        int CellCount = 0;
+        Icon Image{}; // optional first-column vector or borrowed raster icon
+        bool Enabled = true;
+    };
+    struct ListViewState
+    {
+        int SortColumn = -1; // -1 means no sort requested
+        bool Descending = false;
+    };
+    struct ListViewOptions
+    {
+        float Height = 240; // logical pixels; zero fills available height
+        float RowHeight = 33;
+        float RowSpacing = 4;
+        float HeaderHeight = 30;
+        float Padding = 7;
+        float CellPadding = 10;
+        float IconSize = 16;
+        bool ShowHeader = true;
+        bool ReserveIconSpace = false;
+        bool Enabled = true;
+        const char* EmptyText = "No items";
+    };
+    struct ListViewResult
+    {
+        int Clicked = -1;   // row index in the caller's current array
+        int Activated = -1; // double-click (or focused Enter)
+        bool SortChanged = false;
+    };
+    // Read-only, virtualized single-selection list. Caller owns selectedKey and row order;
+    // on SortChanged reorder the data using state.SortColumn/Descending on the next frame.
+    // Keys and cell strings must remain valid during this call.
+    ListViewResult ListView(const char* id, const ListViewColumn* columns, int columnCount,
+                            const ListViewRow* rows, int rowCount, const char* selectedKey,
+                            ListViewState& state, const ListViewOptions& options = {},
+                            const Theme& theme = DefaultTheme());
+
     struct GalleryItem
     {
         const char* Label = "";

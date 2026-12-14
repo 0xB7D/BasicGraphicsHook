@@ -57,13 +57,13 @@
 #define BGH_ANIMATIONS 1
 #define BGH_SAVE_SETTINGS 1
 
-// 1 = NovaUI 1.25.0-rc.1, 0 = standard Dear ImGui. Rebuild after changing.
+// 1 = NovaUI 1.26.0-rc.1, 0 = standard Dear ImGui. Rebuild after changing.
 #ifndef USE_NOVA_UI
     #define USE_NOVA_UI 1
 #endif
 
 // Release identification and diagnostics. Console output uses an existing console.
-#define BGH_VERSION "1.25.0-rc.1"
+#define BGH_VERSION "1.26.0-rc.1"
 #define BGH_CONSOLE_LOG 0
 #define BGH_FRAME_STATS 0
 

@@ -1,6 +1,6 @@
 # Nova UI integration
 
-BasicGraphicsHook v1.25.0-rc.1 vendors the standalone Nova UI v1.25.0-rc.1
+BasicGraphicsHook v1.26.0-rc.1 vendors the standalone Nova UI v1.26.0-rc.1
 headers and source under `Ext/NovaUI`. The library is compiled through
 `Src/UI/Nova.cpp` when ImGui and Nova UI are enabled. The existing
 GraphicsHooks helpers and default menu are unchanged.
@@ -51,3 +51,26 @@ Optional standalone helper headers can be included individually, or using
 `<nova/extras.hpp>`; they are separate from the existing GraphicsHooks
 helpers. For the complete widget API and native standalone showcase, see
 [the Nova UI repository](https://github.com/0xB7D/NovaUI).
+
+
+## ListView (v1.26)
+
+`Nova::ListView` is the rounded, full-width selection list from Nova Explorer.
+It supports icon padding, text ellipsis, virtualized rows, sortable headings,
+and caller-owned row keys. Use it for file lists, resource browsers or settings
+lists; the existing DataTable API remains available unchanged.
+
+```cpp
+static Nova::ListViewState sort{0,false};
+static std::string selection = "assets";
+const Nova::ListViewColumn columns[] = {{"Name",0},{"Type",100}};
+const char* cells[] = {"Assets","Folder"};
+const Nova::ListViewRow rows[] = {
+    {"assets", cells, 2, Nova::Icons::Image(Nova::Icons::Folder)}
+};
+const auto result = Nova::ListView("resources",columns,2,rows,1,selection.c_str(),
+                                   sort,{},GraphicsHooks::GetNovaTheme());
+if (result.Clicked >= 0) selection = rows[result.Clicked].Key;
+if (result.Activated >= 0) { /* open resource */ }
+if (result.SortChanged) { /* reorder caller data next frame */ }
+```

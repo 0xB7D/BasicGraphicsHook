@@ -1,5 +1,10 @@
 # BasicGraphicsHook releases
 
+## 1.26.0-rc.1
+
+- Sync Nova UI ListView: full-row rounded selection, responsive columns, vector/raster icons, ellipsis, sortable headers, stable row keys, disabled rows and virtualization.
+- Existing DataTable and hook backends are unchanged. Windows DLL build and in-host runtime verification remain pending.
+
 ## 1.25.0-rc.1
 
 - Sync the complete Nova UI core and optional headers with standalone Nova UI v1.25.0-rc.1.
