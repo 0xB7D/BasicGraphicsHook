@@ -19,6 +19,21 @@ Nova::SetTheme(Nova::ThemeForStyle(Nova::VisualStyle::Nebula));
 Use `Nova::ClearTheme()` to restore the normal hook appearance settings.
 The existing saved accent override still takes priority.
 
+## Standalone Nova UI applications
+
+Nova UI v1.26.0-rc.2 introduces an optional standalone application host
+(`Nova::App`, `<nova/app.hpp>`) and a simpler `main.cpp` starter in the
+[public NovaUI repository](https://github.com/0xB7D/NovaUI).
+This is a separate application path, not part of the bundled rc.1 core.
+For standalone projects using generated UI headers, including optional
+window settings and multiple ImGui windows, see the
+[Nova UI developer guide](https://github.com/0xB7D/NovaUI/blob/main/docs/Guide.md#generated-ui-headers-optional).
+NovaUI Designer itself is not included in either public repository.
+
+The bundled Nova UI core remains at rc.1. Existing applications should
+continue using their own rendering host and one ImGui implementation;
+the optional standalone application host is not needed for core widgets.
+
 ## Widgets
 
 The bundled core includes:
